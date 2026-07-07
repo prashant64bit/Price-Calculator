@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Price Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-emerald-50 to-white min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md mx-auto">
+        
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+            
+            <div class="bg-emerald-600 text-white py-5 text-center">
+                <h1 class="text-2xl font-semibold">Price Calculator</h1>
+            </div>
+
+            <div class="p-6 space-y-8">
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-4 text-center">Select Unit</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="selectUnit('acre')" id="btn-acre"
+                            class="unit-btn flex flex-col items-center py-6 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-700 font-semibold transition-all active:scale-95">
+                            <i class="fa-solid fa-landmark text-3xl mb-2"></i>
+                            <span class="text-xl">Acre</span>
+                        </button>
+                        
+                        <button onclick="selectUnit('bigha')" id="btn-bigha"
+                            class="unit-btn flex flex-col items-center py-6 rounded-2xl border-2 border-gray-200 hover:border-gray-300 text-gray-700 font-semibold transition-all active:scale-95">
+                            <i class="fa-solid fa-mountain-city text-3xl mb-2"></i>
+                            <span class="text-xl">Bigha</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-3 text-center">
+                        Number of Units
+                    </label>
+                    <div class="relative">
+                        <input type="number" id="quantity" 
+                            class="w-full text-6xl font-bold text-center py-8 bg-gray-50 border-2 border-gray-100 focus:border-emerald-500 rounded-3xl outline-none transition-all text-gray-800"
+                            value="1" min="1" step="0.01">
+                        <div id="unit-label" 
+                            class="absolute right-8 bottom-8 text-2xl font-medium text-gray-400">
+                            Acre
+                        </div>
+                    </div>
+                </div>
+
+                <div id="result" class="pt-6 border-t border-gray-100">
+                    <div class="text-center">
+                        <div class="text-emerald-600 text-sm font-medium tracking-widest mb-1">TOTAL CHARGES</div>
+                        <div id="total-price" class="text-6xl font-bold text-gray-900">₹8,500</div>
+                        <div id="breakdown" class="text-gray-500 mt-3 text-sm min-h-[1.25rem]"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="text-center text-[10px] text-gray-400 mt-8">
+            Min. ₹8,500 • Real-time
+        </div>
+    </div>
+
+    <script>
+        let currentUnit = 'acre';
+        
+        function selectUnit(unit) {
+            currentUnit = unit;
+            
+            const acreBtn = document.getElementById('btn-acre');
+            const bighaBtn = document.getElementById('btn-bigha');
+            const unitLabel = document.getElementById('unit-label');
+            
+            if (unit === 'acre') {
+                acreBtn.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-700');
+                acreBtn.classList.remove('border-gray-200', 'text-gray-700');
+                unitLabel.textContent = 'Acre';
+            } else {
+                bighaBtn.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-700');
+                bighaBtn.classList.remove('border-gray-200', 'text-gray-700');
+                unitLabel.textContent = 'Bigha';
+            }
+            
+            calculate();
+        }
+        
+        function calculate() {
+            const quantityInput = document.getElementById('quantity');
+            let quantityStr = quantityInput.value.trim();
+            let quantity = parseFloat(quantityStr);
+            
+            if (quantityStr === '') {
+                document.getElementById('total-price').textContent = '₹0';
+                document.getElementById('breakdown').textContent = 'Enter number of units';
+                return;
+            }
+            
+            if (isNaN(quantity) || quantity < 1) {
+                quantity = 1;
+                quantityInput.value = 1;
+            }
+            
+            let total = 0;
+            let breakdown = '';
+            
+            if (currentUnit === 'acre') {
+                const perUnitCost = 1300 * quantity;
+                total = Math.max(8500, perUnitCost);
+                
+                if (perUnitCost >= 8500) {
+                    breakdown = `₹1,300 × ${quantity} Acre`;
+                } else {
+                    breakdown = 'Minimum charge applied';
+                }
+            } else {
+                const perUnitCost = 850 * quantity;
+                total = Math.max(8500, perUnitCost);
+                
+                if (perUnitCost >= 8500) {
+                    breakdown = `₹850 × ${quantity} Bigha`;
+                } else {
+                    breakdown = 'Minimum charge applied';
+                }
+            }
+            
+            document.getElementById('total-price').textContent = `₹${Math.round(total).toLocaleString('en-IN')}`;
+            document.getElementById('breakdown').textContent = breakdown;
+        }
+        
+        window.onload = function() {
+            selectUnit('acre');
+            
+            const quantityInput = document.getElementById('quantity');
+            
+            quantityInput.addEventListener('input', calculate);
+            
+            quantityInput.addEventListener('blur', function() {
+                let val = parseFloat(this.value);
+                if (isNaN(val) || val < 1) {
+                    this.value = 1;
+                    calculate();
+                }
+            });
+            
+            calculate();
+            
+            setTimeout(() => {
+                quantityInput.focus();
+                quantityInput.select();
+            }, 300);
+        };
+    </script>
+</body>
+</html>
